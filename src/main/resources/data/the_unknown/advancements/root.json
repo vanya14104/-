@@ -1,0 +1,26 @@
+{
+  "display": {
+    "icon": {
+      "item": "minecraft:black_concrete"
+    },
+    "title": {
+      "translate": "advancements.the_unknown.root.title"
+    },
+    "description": {
+      "translate": "advancements.the_unknown.root.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false,
+    "background": "minecraft:textures/block/black_concrete.png"
+  },
+  "criteria": {
+    "fell": {
+      "trigger": "minecraft:changed_dimension",
+      "conditions": {
+        "to": "the_unknown:the_empty"
+      }
+    }
+  }
+}

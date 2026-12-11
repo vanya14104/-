@@ -1,0 +1,30 @@
+{
+  "display": {
+    "icon": {
+      "item": "minecraft:bricks"
+    },
+    "title": {
+      "translate": "advancements.the_unknown.zone_dead_town.title"
+    },
+    "description": {
+      "translate": "advancements.the_unknown.zone_dead_town.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "visit": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "location": {
+            "biome": "the_unknown:dead_town"
+          }
+        }
+      }
+    }
+  },
+  "parent": "the_unknown:root"
+}

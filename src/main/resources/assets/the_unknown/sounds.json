@@ -1,0 +1,83 @@
+{
+  "drone": {
+    "subtitle": "subtitles.the_unknown.drone",
+    "sounds": [
+      {
+        "name": "the_unknown:drone",
+        "stream": true
+      }
+    ]
+  },
+  "hum": {
+    "subtitle": "subtitles.the_unknown.hum",
+    "sounds": [
+      {
+        "name": "the_unknown:hum",
+        "stream": true
+      }
+    ]
+  },
+  "whisper": {
+    "subtitle": "subtitles.the_unknown.whisper",
+    "sounds": [
+      {
+        "name": "the_unknown:whisper",
+        "stream": false
+      }
+    ]
+  },
+  "knock": {
+    "subtitle": "subtitles.the_unknown.knock",
+    "sounds": [
+      {
+        "name": "the_unknown:knock",
+        "stream": false
+      }
+    ]
+  },
+  "heartbeat": {
+    "subtitle": "subtitles.the_unknown.heartbeat",
+    "sounds": [
+      {
+        "name": "the_unknown:heartbeat",
+        "stream": false
+      }
+    ]
+  },
+  "jumpscare": {
+    "subtitle": "subtitles.the_unknown.jumpscare",
+    "sounds": [
+      {
+        "name": "the_unknown:jumpscare",
+        "stream": false
+      }
+    ]
+  },
+  "static": {
+    "subtitle": "subtitles.the_unknown.static",
+    "sounds": [
+      {
+        "name": "the_unknown:static",
+        "stream": false
+      }
+    ]
+  },
+  "vanish": {
+    "subtitle": "subtitles.the_unknown.vanish",
+    "sounds": [
+      {
+        "name": "the_unknown:vanish",
+        "stream": false
+      }
+    ]
+  },
+  "breath": {
+    "subtitle": "subtitles.the_unknown.breath",
+    "sounds": [
+      {
+        "name": "the_unknown:breath",
+        "stream": false
+      }
+    ]
+  }
+}

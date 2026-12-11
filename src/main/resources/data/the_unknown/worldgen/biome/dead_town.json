@@ -1,0 +1,33 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.5,
+  "downfall": 0.0,
+  "effects": {
+    "fog_color": 9342602,
+    "sky_color": 8026744,
+    "water_color": 5595743,
+    "water_fog_color": 2765360,
+    "grass_color": 7304534,
+    "foliage_color": 6186055,
+    "mood_sound": {
+      "sound": "the_unknown:whisper",
+      "tick_delay": 2400,
+      "block_search_extent": 8,
+      "offset": 2.0
+    },
+    "additions_sound": {
+      "sound": "the_unknown:knock",
+      "tick_chance": 0.0004
+    },
+    "particle": {
+      "options": {
+        "type": "minecraft:ash"
+      },
+      "probability": 0.004
+    }
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": []
+}

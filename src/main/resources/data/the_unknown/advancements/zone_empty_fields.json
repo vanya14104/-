@@ -1,0 +1,30 @@
+{
+  "display": {
+    "icon": {
+      "item": "minecraft:grass_block"
+    },
+    "title": {
+      "translate": "advancements.the_unknown.zone_empty_fields.title"
+    },
+    "description": {
+      "translate": "advancements.the_unknown.zone_empty_fields.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "visit": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "location": {
+            "biome": "the_unknown:empty_fields"
+          }
+        }
+      }
+    }
+  },
+  "parent": "the_unknown:root"
+}

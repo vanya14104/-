@@ -1,0 +1,70 @@
+{
+  "display": {
+    "icon": {
+      "item": "minecraft:ender_eye"
+    },
+    "title": {
+      "translate": "advancements.the_unknown.all_zones.title"
+    },
+    "description": {
+      "translate": "advancements.the_unknown.all_zones.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "empty_fields": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "location": {
+            "biome": "the_unknown:empty_fields"
+          }
+        }
+      }
+    },
+    "dead_town": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "location": {
+            "biome": "the_unknown:dead_town"
+          }
+        }
+      }
+    },
+    "yellow_halls": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "location": {
+            "biome": "the_unknown:yellow_halls"
+          }
+        }
+      }
+    },
+    "forgotten_forest": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "location": {
+            "biome": "the_unknown:forgotten_forest"
+          }
+        }
+      }
+    },
+    "below": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "location": {
+            "biome": "the_unknown:below"
+          }
+        }
+      }
+    }
+  },
+  "parent": "the_unknown:zone_below"
+}

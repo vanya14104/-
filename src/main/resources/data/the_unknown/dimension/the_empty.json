@@ -1,0 +1,14 @@
+{
+  "type": "the_unknown:the_empty",
+  "generator": {
+    "type": "the_unknown:zones",
+    "biome_source": {
+      "type": "the_unknown:zones",
+      "fields": "the_unknown:empty_fields",
+      "town": "the_unknown:dead_town",
+      "halls": "the_unknown:yellow_halls",
+      "forest": "the_unknown:forgotten_forest",
+      "below": "the_unknown:below"
+    }
+  }
+}

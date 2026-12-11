@@ -1,0 +1,27 @@
+{
+  "display": {
+    "icon": {
+      "item": "minecraft:compass"
+    },
+    "title": {
+      "translate": "advancements.the_unknown.returned.title"
+    },
+    "description": {
+      "translate": "advancements.the_unknown.returned.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "back": {
+      "trigger": "minecraft:changed_dimension",
+      "conditions": {
+        "from": "the_unknown:the_empty",
+        "to": "minecraft:overworld"
+      }
+    }
+  },
+  "parent": "the_unknown:root"
+}
