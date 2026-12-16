@@ -3,12 +3,10 @@ using UnityEngine;
 
 namespace TruckCamper
 {
-    /// <summary>Единое место для предупреждений (постоянные) и коротких сообщений (toast).</summary>
+    /// <summary>Постоянные предупреждения (по ключу) и короткие сообщения (toast).</summary>
     public class WarningCenter : MonoBehaviour
     {
         public static WarningCenter Instance { get; private set; }
-
-        [SerializeField] private GameSettings settings;
 
         private readonly List<string> keys = new List<string>();
         private readonly Dictionary<string, string> texts = new Dictionary<string, string>();
@@ -22,7 +20,6 @@ namespace TruckCamper
             if (Instance == this) Instance = null;
         }
 
-        /// <summary>Включает/выключает постоянное предупреждение по ключу.</summary>
         public void Set(string key, string text, bool active)
         {
             if (active)
@@ -42,11 +39,11 @@ namespace TruckCamper
             foreach (var k in keys) buffer.Add(texts[k]);
         }
 
-        /// <summary>Короткое сообщение на пару секунд.</summary>
         public void Toast(string text)
         {
             toastText = text;
-            toastUntil = Time.unscaledTime + (settings != null ? settings.toastSeconds : 2.5f);
+            float s = GameBootstrap.Settings != null ? GameBootstrap.Settings.toastSeconds : 2.5f;
+            toastUntil = Time.unscaledTime + s;
         }
 
         public string CurrentToast => Time.unscaledTime < toastUntil ? toastText : null;

@@ -69,18 +69,14 @@ namespace TruckCamper
             values[i] = Mathf.Clamp(value, 0f, maxes[i]);
         }
 
-        /// <summary>Пересчёт максимумов: базовый максимум + ёмкость установленных модулей.</summary>
-        public void RecalculateMax(IReadOnlyList<PlacedModule> modules)
+        /// <summary>Задаёт бонус к максимуму от построенных модулей (вызывается каждый кадр симулятором).</summary>
+        public void SetBonuses(float[] bonuses)
         {
             foreach (var def in definitions)
-                maxes[(int)def.type] = def.baseMax;
-
-            foreach (var module in modules)
             {
-                foreach (var bonus in module.Definition.capacityBonus)
-                    maxes[(int)bonus.type] += bonus.amount;
+                int i = (int)def.type;
+                maxes[i] = def.baseMax + bonuses[i];
             }
-
             for (int i = 0; i < values.Length; i++)
                 values[i] = Mathf.Clamp(values[i], 0f, maxes[i]);
         }

@@ -1,114 +1,113 @@
+using System;
 using UnityEngine;
 
 namespace TruckCamper
 {
-    /// <summary>Каждый кадр считает работу модулей: потребление, производство, проблемы и предупреждения.</summary>
+    /// <summary>Считает работу готовых модулей: потребление, производство, ёмкости, проблемы и предупреждения.</summary>
     public class ModuleSimulator : MonoBehaviour
     {
-        private const float Epsilon = 0.0001f;
+        private const float Eps = 0.0001f;
+        private float[] bonuses;
 
         private void Update()
         {
-            var grid = BodyGrid.Instance;
             var res = ResourceManager.Instance;
             var warnings = WarningCenter.Instance;
-            if (grid == null || res == null) return;
+            if (res == null) return;
+            if (bonuses == null) bonuses = new float[Enum.GetValues(typeof(ResourceType)).Length];
+            Array.Clear(bonuses, 0, bonuses.Length);
 
             float dt = Time.deltaTime;
             float sun = DayNightCycle.Instance != null ? DayNightCycle.Instance.Sunlight : 1f;
-
-            bool dirtyBlocked = false, noWater = false, usesCharge = false;
+            bool dirtyBlocked = false, noWater = false, noPower = false;
             string missingText = null;
 
-            var modules = grid.Modules;
-            for (int i = 0; i < modules.Count; i++)
+            foreach (var site in ConstructionSite.All)
             {
-                var m = modules[i];
-                var def = m.Definition;
-                if (def.UsesElectricity) usesCharge = true;
-
-                m.Status = Evaluate(m, grid, res, sun);
-
-                switch (m.Status)
+                if (!site.IsComplete)
                 {
-                    case ModuleStatus.DirtyFull:
-                        dirtyBlocked = true;
-                        break;
+                    site.Status = ModuleStatus.Idle;
+                    continue;
+                }
+                var def = site.Def;
+                foreach (var c in def.capacityBonus) bonuses[(int)c.type] += c.amount;
+
+                site.Status = Evaluate(site, res, sun, out var missing);
+                switch (site.Status)
+                {
+                    case ModuleStatus.DirtyFull: dirtyBlocked = true; break;
+                    case ModuleStatus.NoWater: noWater = true; break;
+                    case ModuleStatus.NoPower: noPower = true; break;
                     case ModuleStatus.MissingRequirement:
-                        if (def.ProducesDirtyWater) dirtyBlocked = true;
-                        else missingText = $"{def.displayName}: нужен «{def.requiredModule.displayName}»";
-                        break;
-                    case ModuleStatus.NoWater:
-                        noWater = true;
+                        if (def.ProducesDirtyWater && missing != null && missing.HasCapacity(ResourceType.DirtyWater)) dirtyBlocked = true;
+                        else if (missing != null) missingText = $"{def.displayName}: не подключено — нужен «{missing.displayName}»";
                         break;
                     case ModuleStatus.Working:
-                        Apply(def, res, sun, dt);
+                        foreach (var c in def.consumption) res.Add(c.type, -c.amount * dt);
+                        float scale = def.productionScalesWithSunlight ? sun : 1f;
+                        foreach (var p in def.production) res.Add(p.type, p.amount * scale * dt);
                         break;
                 }
-
-                bool dim = m.Status != ModuleStatus.Working && m.Status != ModuleStatus.Idle;
-                m.SetDimmed(dim);
             }
+
+            res.SetBonuses(bonuses);
 
             if (warnings != null)
             {
                 warnings.Set("drain", "Некуда сливать", dirtyBlocked);
-                warnings.Set("nopower", "Нет заряда — электромодули отключены",
-                    usesCharge && res.Get(ResourceType.Charge) <= Epsilon);
+                warnings.Set("nopower", "Нет заряда — электромодули отключены", noPower);
                 warnings.Set("nowater", "Нет чистой воды", noWater);
                 warnings.Set("req", missingText ?? "", missingText != null);
             }
         }
 
-        private static ModuleStatus Evaluate(PlacedModule m, BodyGrid grid, ResourceManager res, float sun)
+        private static ModuleStatus Evaluate(ConstructionSite site, ResourceManager res, float sun, out BlueprintDefinition missing)
         {
-            var def = m.Definition;
+            var def = site.Def;
+            missing = null;
 
-            if (def.requiredModule != null && !grid.HasModule(def.requiredModule))
-                return ModuleStatus.MissingRequirement;
-
-            foreach (var c in def.consumption)
+            foreach (var req in def.requires)
             {
-                if (res.Get(c.type) <= Epsilon)
+                if (!IsBuilt(req))
                 {
-                    if (c.type == ResourceType.Charge) return ModuleStatus.NoPower;
-                    if (c.type == ResourceType.CleanWater) return ModuleStatus.NoWater;
-                    return ModuleStatus.NoResource;
+                    missing = req;
+                    return ModuleStatus.MissingRequirement;
                 }
             }
 
-            foreach (var p in def.production)
+            bool hasFunction = def.consumption.Length > 0 || def.production.Length > 0;
+            if (!hasFunction) return ModuleStatus.Idle;
+            if (def.toggleable && !site.Enabled) return ModuleStatus.Off;
+
+            foreach (var c in def.consumption)
             {
-                if (p.type == ResourceType.DirtyWater && res.Get(p.type) >= res.GetMax(p.type) - Epsilon)
-                    return ModuleStatus.DirtyFull;
+                if (res.Get(c.type) > Eps) continue;
+                if (c.type == ResourceType.Charge) return ModuleStatus.NoPower;
+                if (c.type == ResourceType.CleanWater) return ModuleStatus.NoWater;
+                return ModuleStatus.NoResource;
             }
 
-            if (def.productionScalesWithSunlight && sun <= 0.01f)
-                return ModuleStatus.Night;
+            foreach (var p in def.production)
+                if (p.type == ResourceType.DirtyWater && res.Get(p.type) >= res.GetMax(p.type) - Eps)
+                    return ModuleStatus.DirtyFull;
 
-            if (def.consumption.Length == 0 && def.production.Length == 0)
-                return ModuleStatus.Idle;
+            if (def.productionScalesWithSunlight && sun <= 0.01f) return ModuleStatus.Night;
 
-            // Только производство и хранилище уже полное — модуль простаивает
             if (def.consumption.Length == 0)
             {
                 bool canOutput = false;
                 foreach (var p in def.production)
-                    if (res.Get(p.type) < res.GetMax(p.type) - Epsilon) canOutput = true;
+                    if (res.Get(p.type) < res.GetMax(p.type) - Eps) canOutput = true;
                 if (!canOutput) return ModuleStatus.Idle;
             }
-
             return ModuleStatus.Working;
         }
 
-        private static void Apply(ModuleDefinition def, ResourceManager res, float sun, float dt)
+        private static bool IsBuilt(BlueprintDefinition def)
         {
-            foreach (var c in def.consumption)
-                res.Add(c.type, -c.amount * dt);
-
-            float scale = def.productionScalesWithSunlight ? sun : 1f;
-            foreach (var p in def.production)
-                res.Add(p.type, p.amount * scale * dt);
+            foreach (var s in ConstructionSite.All)
+                if (s.Def == def && s.IsComplete) return true;
+            return false;
         }
     }
 }
