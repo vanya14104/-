@@ -103,6 +103,20 @@ namespace TruckCamper
             return ModuleStatus.Working;
         }
 
+        /// <summary>Сразу пересчитать максимумы ресурсов (после загрузки сохранения).</summary>
+        public static void ApplyBonusesNow()
+        {
+            var res = ResourceManager.Instance;
+            if (res == null) return;
+            var b = new float[Enum.GetValues(typeof(ResourceType)).Length];
+            foreach (var site in ConstructionSite.All)
+            {
+                if (!site.IsComplete) continue;
+                foreach (var c in site.Def.capacityBonus) b[(int)c.type] += c.amount;
+            }
+            res.SetBonuses(b);
+        }
+
         private static bool IsBuilt(BlueprintDefinition def)
         {
             foreach (var s in ConstructionSite.All)

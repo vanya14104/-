@@ -22,11 +22,13 @@ namespace TruckCamper
 
         private void Start() => wheelBase = steeringWheel != null ? steeringWheel.localRotation : Quaternion.identity;
 
-        public void Enter(PlayerInteractor player)
+        public void Enter(PlayerInteractor player) => Enter(player.Controller, player.Hands);
+
+        public void Enter(FirstPersonController controller, PlayerHands playerHands)
         {
             if (Occupied) return;
-            driver = player.Controller;
-            hands = player.Hands;
+            driver = controller;
+            hands = playerHands;
             hands.Connector?.ReleaseConnector();
             hands.SetVisible(false);
             driver.EnterSeat(seat);

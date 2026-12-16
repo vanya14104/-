@@ -207,6 +207,9 @@ namespace TruckCamper
             item.Release(pos, Quaternion.Euler(0f, controller.Yaw, 0f), controller.CarryVelocity);
         }
 
+        /// <summary>Забыть предмет в руках (он уже уничтожен, например при загрузке).</summary>
+        public void ForgetHeld() { Held = null; }
+
         public void SetConnector(ServiceStation station) => Connector = station;
         public void ClearConnector() => Connector = null;
 
