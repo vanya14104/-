@@ -49,11 +49,14 @@ namespace TruckCamper.EditorTools
 
             bool restartNeeded = EnsureInputSystemEnabled();
 
+            // Сначала новая сцена: она выгружает ассеты, поэтому данные создаём уже после неё
+            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+
             EnsureFolders();
             var data = CreateData();
             var mats = CreateMaterials(data);
+            AssetDatabase.SaveAssets();
 
-            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             BuildScene(data, mats);
 
             EditorSceneManager.SaveScene(scene, ScenePath);
