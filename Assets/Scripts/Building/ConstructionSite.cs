@@ -193,7 +193,7 @@ namespace TruckCamper
                 {
                     bool active = i < reveal;
                     var piece = pieceData[s][i];
-                    var rend = objs[i].GetComponentInChildren<Renderer>();
+                    var rend = objs[i].GetComponentInChildren<Renderer>(true);
                     Color c = dim ? Color.Lerp(piece.color, new Color(0.55f, 0.55f, 0.55f), 0.5f) : piece.color;
                     rend.sharedMaterial = MaterialLibrary.Get(c, piece.emissive && !dim);
                     if (active && !objs[i].activeSelf) objs[i].SetActive(true);
